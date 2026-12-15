@@ -823,6 +823,26 @@
       frase: "equivale a " + distTxt(km) + " en coche (" + delPct((km / mm) * 100) + " de un Madrid–Murcia)" };
   }
 
+  // Frases con contexto para entender una cantidad de CO2 (kg). Orientativas.
+  // fraseCoche(0.1) -> "lo que emite un coche en 830 m, como ir en coche a comprar el pan"
+  function fraseCoche(co2Kg) {
+    if (!esNum(co2Kg) || co2Kg <= 0) return null;
+    const km = co2Kg / S("kg_km_coche");
+    const ctx = km < 0.3 ? "" : km < 2 ? ", como ir en coche a comprar el pan" : km < 8 ? ", como un trayecto corto en coche por la ciudad"
+      : km < 40 ? ", como ir y volver en coche al trabajo" : "";
+    return "lo que emite un coche en " + (km >= 1000 ? miles(km) + " km" : distTxt(km)) + ctx;
+  }
+  // fraseArbol(15) -> "lo que absorbe un árbol en 9 meses"; fraseArbol(15000) -> "lo que absorben 714 árboles en un año"
+  function fraseArbol(co2Kg) {
+    if (!esNum(co2Kg) || co2Kg <= 0) return null;
+    const arboles = co2Kg / S("kg_arbol_anio"), dias = arboles * 365;
+    if (arboles >= 1.5) return "lo que absorben " + miles(arboles) + " árboles en un año";
+    if (arboles >= 0.95) return "lo que absorbe un árbol en un año";
+    if (dias >= 45) { const m = Math.round(dias / 30.4); return "lo que absorbe un árbol en " + m + (m === 1 ? " mes" : " meses"); }
+    if (dias >= 2) return "lo que absorbe un árbol en " + Math.round(dias) + " días";
+    return "lo que absorbe un árbol en " + duracionArbol(dias);
+  }
+
   // ---- Impacto potencial automatico (sin controles): usos de 1 kWh en un dia real ----
   function impactoPotencial(p) {
     try {
@@ -898,7 +918,7 @@
     cargarRenovables, calcularOpciones, comparativa, equivalencias, escalarComunidad,
     formato, recomendarConPeso, registrarUso, habitoDe, sugerirPorHabito, nivelesFuncionamiento, textoRetraso,
     parsearMixREE, cargarMixReal, nivelRenovable, avisoExplicativo, resumenMensual, tarjetaCompartir, panelBarrio, modoCole,
-    EQUIVALENCIAS_REALES, construirVentana, referenciasVentana, compararFranja, textoDiferencia, equivalenciasReales, impactoPotencial, mensajeContextual, miles, pctTxt };
+    EQUIVALENCIAS_REALES, construirVentana, referenciasVentana, compararFranja, textoDiferencia, equivalenciasReales, fraseCoche, fraseArbol, impactoPotencial, mensajeContextual, miles, pctTxt };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.EcoSost = api;
 })(typeof window !== "undefined" ? window : null);

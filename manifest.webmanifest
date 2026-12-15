@@ -1,7 +1,7 @@
 {
   "name": "Hora Verde",
   "short_name": "Hora Verde",
-  "description": "Usa la luz cuando es barata y verde. Precios reales de Red Eléctrica y CO2 estimado.",
+  "description": "Usa la luz cuando es verde y barata. Precios reales de Red Eléctrica y CO2 estimado.",
   "lang": "es",
   "start_url": "./app.html",
   "scope": "./",
