@@ -1,0 +1,17 @@
+{
+  "name": "Hora Verde",
+  "short_name": "Hora Verde",
+  "description": "Usa la luz cuando es barata y verde. Precios reales de Red Eléctrica y CO2 estimado.",
+  "lang": "es",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#10281a",
+  "background_color": "#f2f7f3",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

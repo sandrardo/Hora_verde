@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hora Verde: usa la luz cuando es barata y limpia</title>
+<meta name="description" content="Hora Verde te dice a qué hora la luz es más barata y más limpia, y calcula cuánto ahorras en euros y en CO₂.">
+<link rel="icon" href="brand/logo-mark.svg?v=hv2" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="top-bar">
+  <a class="brand" href="#inicio"><img src="brand/logo-mark.svg?v=hv2" alt="" width="36" height="36"><span class="brand-txt"><b>Hora Verde</b><small>Usa la luz cuando es barata y verde</small></span></a>
+  <nav aria-label="Secciones">
+    <a href="#inicio" data-view="inicio" class="on" aria-current="page">Inicio</a>
+    <a href="#aparatos" data-view="aparatos">Mis aparatos</a>
+    <a href="#ahorro" data-view="ahorro">Mi ahorro</a>
+    <a href="#comunidad" data-view="comunidad">Mi comunidad</a>
+    <a href="#proyecto" data-view="proyecto">Proyecto</a>
+  </nav>
+  <a href="app.html" id="abrir-movil" class="btn-movil">📲 Abrir versión móvil</a>
+</header>
+
+<main id="contenido">
+<!-- ================= INICIO ================= -->
+<section id="v-inicio" class="view on" aria-label="Inicio">
+  <div class="hero">
+    <div>
+      <p class="kicker">Proyecto Hora Verde · EcoTech Challenge</p>
+      <h1>Usa la luz cuando es barata y limpia</h1>
+      <p>Una IA estima cuándo la luz de la red es más limpia y la junta con el precio real de Red Eléctrica. Tú eliges qué pesa más, el dinero o el CO₂, y te decimos a qué hora poner cada aparato.</p>
+      <p class="hero-cta">
+        <a class="cta" href="app.html">📲 Abrir la versión móvil</a>
+        <a class="cta ghost" href="#recomendador">Ver mi hora verde ↓</a>
+      </p>
+      <p class="muted" id="fuente">Cargando datos…</p>
+      <p class="estado wait" id="estado">Comprobando precios…</p>
+      <p class="muted sync" id="sync-estado"></p>
+      <div class="stats">
+        <div class="stat"><b id="st-min">–</b><span>precio más bajo hoy</span></div>
+        <div class="stat"><b id="st-max">–</b><span>precio más alto hoy</span></div>
+        <div class="stat"><b id="st-dif">–</b><span>de diferencia</span></div>
+      </div>
+    </div>
+
+    <div class="red-card" id="red-ahora" aria-live="polite">
+      <h2>Estado de la red ahora</h2>
+      <div class="semaforo" id="semaforo">
+        <span class="luz" id="luz" aria-hidden="true">●</span>
+        <div><b id="red-nivel">–</b><span id="red-precio" class="sub"></span></div>
+      </div>
+      <p class="red-linea"><b>CO₂ ahora:</b> <span id="red-co2">–</span> <span class="tag t-est">Estimado</span></p>
+      <p class="red-linea"><b>Próxima hora verde:</b> <span id="proxima">–</span></p>
+      <p class="aviso-exp" id="aviso-exp"></p>
+      <p class="sub">El color sale del precio real por hora (tercio más barato, medio y más caro del día). El CO₂ es una estimación propia.</p>
+    </div>
+  </div>
+
+  <div class="panel" id="grafica">
+    <div class="panel-cab">
+      <h2 id="graf-titulo">📈 Mañana: precio, renovables y CO₂</h2>
+      <div class="tabs left"><button id="btn-hoy" class="on">Hoy</button><button id="btn-manana">Mañana</button></div>
+    </div>
+    <p class="muted" id="graf-sub"></p>
+    <div id="graf-cont" class="graf-cont"></div>
+    <p class="legend2" id="graf-leyenda"></p>
+    <p class="muted small">Precio: dato real publicado por REE. Renovables y CO₂: estimación del modelo de IA (viento y sol previstos).</p>
+  </div>
+
+  <div class="panel" id="recomendador">
+    <div class="panel-cab">
+      <h2>🎚️ ¿A qué hora lo pongo?</h2>
+      <span id="rec-etiqueta" class="tag t-real">Datos reales de REE</span>
+    </div>
+    <div class="rec-grid">
+      <div class="rec-ctl">
+        <label for="rec-aparato">Aparato
+          <select id="rec-aparato"></select></label>
+        <label for="peso" class="peso-l"><span class="peso-ext"><b>Ahorrar dinero</b><b>Contaminar menos</b></span>
+          <input id="peso" class="ctl-peso" type="range" min="0" max="1" step="0.05" value="0.5" aria-describedby="peso-txt">
+          <span id="peso-txt" class="sub">Equilibrado: 50 % dinero, 50 % CO₂</span></label>
+        <div class="row-2">
+          <label for="limite">Hora límite
+            <select id="limite" class="ctl-limite"></select></label>
+          <label for="rec-dia">Día
+            <select id="rec-dia"><option value="hoy">Hoy</option><option value="manana">Mañana</option></select></label>
+        </div>
+        <label class="chk" for="demo-toggle"><input id="demo-toggle" class="ctl-demo" type="checkbox"> <span>Usar día de ejemplo (contraste)</span></label>
+        <p class="sub" id="demo-nota" hidden>Día inventado donde la hora más barata (madrugada) y la más limpia (mediodía) no coinciden. Mueve el deslizador y mira cómo salta la recomendación.</p>
+      </div>
+      <div class="rec-res" aria-live="polite">
+        <p class="rec-txt" id="rec-txt">Calculando…</p>
+        <div class="rec-det" id="rec-det"></div>
+        <p class="sub" id="rec-nota"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="pred-panel">
+    <div class="panel-cab">
+      <h2>🤖 La IA a prueba: predicción frente a lo que pasó</h2>
+      <span class="tag t-est">Estimado</span>
+    </div>
+    <div id="pred-cont"><p class="muted">Cargando validación del modelo…</p></div>
+  </div>
+
+  <div class="panel" id="mix-panel">
+    <div class="panel-cab">
+      <h2>🔌 De dónde viene tu luz</h2>
+      <span class="tag t-real">Dato oficial de REE (diario, no por hora)</span>
+    </div>
+    <div id="mix-cont"><p class="muted">Cargando el mix de generación…</p></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-cab"><h2>⏱️ Las horas más baratas</h2><span class="tag t-real">Precio real</span></div>
+    <p class="muted" id="baratas-sub"></p>
+    <ol id="baratas" class="baratas"></ol>
+  </div>
+
+  <div class="panel">
+    <h2>📅 Tendencia de la semana</h2>
+    <p class="muted" id="sem-fuente">Cargando…</p>
+    <div class="stats" id="sem-stats"></div>
+    <p class="big" id="sem-resumen"></p>
+    <h3>Precio medio por día</h3>
+    <div id="sem-dias" class="sem-dias"></div>
+    <h3>Mapa de horas: cuándo ha sido barata la luz</h3>
+    <div id="sem-mapa" class="mapa" role="img" aria-label="Mapa de precio por día y hora"></div>
+    <p class="legend2"><i style="background:#1f9d55"></i>Barata <i style="background:#e8a317"></i>Media <i style="background:#e0524d"></i>Cara</p>
+    <h3>Mejores horas de la semana (media)</h3>
+    <ol id="sem-horas" class="baratas"></ol>
+  </div>
+</section>
+
+<!-- ================= MIS APARATOS ================= -->
+<section id="v-aparatos" class="view" aria-label="Mis aparatos">
+  <div class="panel">
+    <div class="panel-cab">
+      <h2>🧺 Mis aparatos: ahora frente a tu hora verde</h2>
+      <span id="ap-etiqueta" class="tag t-real">Datos reales de REE</span>
+    </div>
+    <p class="muted">Para cada aparato comparamos el coste y el CO₂ de usarlo ahora (o a tu hora habitual) con usarlo en la hora verde que sale de tu prioridad. Los valores de consumo son ejemplos que puedes cambiar.</p>
+    <div class="rec-ctl ap-ctl">
+      <label for="peso2" class="peso-l"><span class="peso-ext"><b>Ahorrar dinero</b><b>Contaminar menos</b></span>
+        <input id="peso2" class="ctl-peso" type="range" min="0" max="1" step="0.05" value="0.5">
+        <span class="sub ctl-peso-txt">Equilibrado: 50 % dinero, 50 % CO₂</span></label>
+      <div class="row-2">
+        <label for="limite2">Hora límite
+          <select id="limite2" class="ctl-limite"></select></label>
+        <label class="chk" for="demo-toggle2"><input id="demo-toggle2" class="ctl-demo" type="checkbox"> <span>Usar día de ejemplo (contraste)</span></label>
+      </div>
+    </div>
+    <p class="aviso" id="ap-aviso" hidden></p>
+    <div id="ap-lista" class="ap-lista"></div>
+  </div>
+
+  <div class="panel">
+    <details id="comparar-todo">
+      <summary>Comparar todas las opciones (calculadora completa)</summary>
+      <p class="muted">Compara tu hora con la más barata, la más cara, la que menos contamina y un punto medio entre precio y CO₂. Precios de Red Eléctrica; CO₂ estimado.</p>
+      <form id="calc-form" class="calc-form" onsubmit="return false">
+        <label>Aparato<select id="c-aparato"></select></label>
+        <label>Consumo por uso (kWh)<input id="c-kwh" type="number" min="0.1" step="0.1" inputmode="decimal"></label>
+        <label>Duración (horas)<input id="c-dur" type="number" min="1" max="12" step="1" inputmode="numeric"></label>
+        <label>Día<select id="c-dia"><option value="hoy">Hoy</option><option value="manana">Mañana</option></select></label>
+        <label>Hora de inicio<select id="c-hora"></select></label>
+      </form>
+      <p class="muted small" id="c-nota">Los valores de cada aparato son ejemplos orientativos y se pueden cambiar. La duración se redondea hacia arriba a horas completas y la tanda debe terminar antes de medianoche.</p>
+      <p class="aviso" id="c-aviso" hidden></p>
+      <div id="c-cards" class="cards5" aria-live="polite"></div>
+      <details id="como-calcula" class="sub-det">
+        <summary>¿Cómo se calcula?</summary>
+        <p>Coste = consumo (kWh) × precio medio de las horas de uso. CO₂ = consumo × intensidad media de esas horas, donde intensidad = (1 − % renovable) × factor del gas. El «punto medio» es la franja con menor suma de coste y CO₂ normalizados (50 % cada uno). Todo lo de CO₂ es estimación.</p>
+        <div class="tabla-wrap"><table class="tabla" id="supuestos">
+          <thead><tr><th scope="col">Supuesto</th><th scope="col">Valor</th><th scope="col">Unidad</th><th scope="col">Nota</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </details>
+    </details>
+  </div>
+</section>
+
+<!-- ================= MI AHORRO ================= -->
+<section id="v-ahorro" class="view" aria-label="Mi ahorro">
+  <div class="panel">
+    <div class="panel-cab">
+      <h2>💶 Mi ahorro del mes</h2>
+      <span><span class="tag t-demo">Datos de demostración</span> <span class="tag t-est">CO₂ estimado</span></span>
+    </div>
+    <p class="muted" id="mes-sub"></p>
+    <div class="stats big-stats" id="mes-stats"></div>
+    <p class="big" id="mes-texto"></p>
+    <h3>Equivalencias</h3>
+    <div class="stats" id="mes-equiv"></div>
+    <p class="muted small" id="mes-equiv-nota"></p>
+    <h3>Última semana, día a día</h3>
+    <div id="sem-ahorro" class="sem-dias sem-ahorro" role="img" aria-label="CO₂ evitado por día en la última semana"></div>
+    <p class="muted small" id="sem-ahorro-nota"></p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-cab">
+      <h2>🎁 Tarjeta para compartir</h2>
+      <span class="tag t-demo">Datos de demostración</span>
+    </div>
+    <div class="wrap-grid">
+      <article class="wrapped" id="wrapped" aria-label="Tarjeta de tu mes en hora verde">
+        <div class="wr-top"><img src="brand/logo-mark.svg?v=hv2" alt="" width="40" height="40"><b>Hora Verde</b></div>
+        <h3 id="wr-titulo">Mi mes en hora verde</h3>
+        <ul id="wr-lineas"></ul>
+        <p class="wr-pie">#HoraVerde · datos de demostración</p>
+      </article>
+      <div class="wr-acc">
+        <p class="muted">Lista para redes. Descarga una imagen PNG o comparte el texto.</p>
+        <div class="wr-btns">
+          <button class="cta" id="wr-descargar">⬇️ Descargar imagen</button>
+          <button class="cta ghost-b" id="wr-compartir">📤 Compartir</button>
+          <button class="cta ghost-b" id="wr-copiar">📋 Copiar texto</button>
+        </div>
+        <p class="sub" id="wr-msg" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec-h">🌍 Sostenibilidad</h2>
+  <div class="panel">
+    <div class="panel-cab"><h2>CO₂ estimado de la electricidad, hora a hora</h2><span class="tag t-est">Estimado</span></div>
+    <div class="tabs left"><button id="btn-co2-hoy" class="on">Hoy</button><button id="btn-co2-manana">Mañana</button></div>
+    <p class="aviso" id="co2-etiqueta">Estimación propia, no dato oficial.</p>
+    <div id="co2-chart" class="chart co2" role="img" aria-label="Intensidad de CO₂ estimada por hora"></div>
+    <div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+    <p id="co2-resumen" class="big"></p>
+    <p class="legend2"><i style="background:#1f9d55"></i>Menos CO₂ <i style="background:#e8a317"></i>Intermedio <i style="background:#e0524d"></i>Más CO₂ · gramos de CO₂ por kWh</p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-cab"><h2>🌱 Impacto potencial</h2><span class="tag t-est">Estimado</span></div>
+    <p class="muted">¿Qué pasaría si muchos hogares movieran un uso de la hora que más contamina a la que menos? Es un máximo teórico con una lavadora, no una medición.</p>
+    <div class="row impacto">
+      <label>Hogares: <output id="i-hogares-v">1.000</output>
+        <input id="i-hogares" type="range" min="100" max="10000" step="100" value="1000"></label>
+      <label>Usos por hogar al año<input id="i-usos" type="number" min="1" max="1000" step="1" value="150"></label>
+    </div>
+    <p class="big" id="i-texto">Calculando…</p>
+    <p class="muted small" id="i-formula"></p>
+  </div>
+
+  <div class="panel">
+    <h2>⚡ Tipos de energía</h2>
+    <p class="muted">Qué son, qué ventajas y qué inconvenientes tienen. Los datos de emisiones son orientativos.</p>
+    <h3>Renovables</h3>
+    <div id="tipos-ren" class="tipos"></div>
+    <h3>No renovables</h3>
+    <div id="tipos-nor" class="tipos"></div>
+  </div>
+
+  <div class="panel">
+    <h2>📣 Concienciación</h2>
+    <div class="trio">
+      <article class="card-p"><h3>Mueve, no recortes</h3><p>No hace falta usar menos: mover la lavadora o el lavavajillas a una hora barata y verde ya cambia la factura y el CO₂.</p></article>
+      <article class="card-p"><h3>Mira antes de programar</h3><p>Los precios de mañana se publican hacia las 20:15. Con ellos puedes programar con tiempo los usos largos, como la carga del coche.</p></article>
+      <article class="card-p"><h3>Lo que no se usa, no se paga</h3><p>Apagar del todo lo que no necesitas evita consumo que nadie aprovecha. Es la medida más sencilla y se combina con todo lo anterior.</p></article>
+    </div>
+  </div>
+
+  <div class="panel limites">
+    <h2>🔎 Qué es estimado y qué es dato oficial</h2>
+    <ul>
+      <li><b>Dato oficial:</b> el precio de la luz por hora (PVPC) y el mix de generación diario, publicados por Red Eléctrica.</li>
+      <li><b>Estimación propia:</b> el porcentaje de renovables por hora, calculado con viento y sol previstos y un modelo entrenado con datos de REE. Red Eléctrica solo da la mezcla horaria con un acceso que aún no tenemos.</li>
+      <li><b>Estimado a partir de supuestos:</b> los gramos de CO₂, los kWh de cada aparato y las equivalencias (km en coche, árboles). Los supuestos se pueden consultar en «¿Cómo se calcula?», dentro de Mis aparatos.</li>
+      <li><b>Demostración:</b> el ahorro del mes, la tarjeta, los portales, las clases y las casas del ranking.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= MI COMUNIDAD ================= -->
+<section id="v-comunidad" class="view" aria-label="Mi comunidad">
+  <div class="panel">
+    <div class="panel-cab">
+      <h2>🏢 Ahorro conjunto del barrio</h2>
+      <span class="tag t-demo">Datos de demostración</span>
+    </div>
+    <p class="big" id="barrio-texto"></p>
+    <div class="stats" id="barrio-stats"></div>
+    <div class="panel-cab sub-cab">
+      <h3>Ranking entre portales</h3>
+      <label class="inline-l" for="barrio-crit">Ordenar por
+        <select id="barrio-crit"><option value="usos">Usos en hora verde</option><option value="co2">CO₂ evitado</option><option value="eur">Euros ahorrados</option></select></label>
+    </div>
+    <ol id="barrio-rank" class="ranking portales"></ol>
+    <p class="muted small" id="barrio-equiv"></p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-cab">
+      <h2>🎒 Modo cole</h2>
+      <span class="tag t-demo">Datos de demostración</span>
+    </div>
+    <p class="muted">Las clases compiten por desplazar consumo a horas verdes y aprenden con fichas cortas.</p>
+    <div class="grid2">
+      <div>
+        <h3>Ranking de clases</h3>
+        <ol id="cole-rank" class="ranking portales"></ol>
+        <p class="muted small">Se cuenta cuántos usos de aparatos del colegio se han movido a la hora verde.</p>
+      </div>
+      <div>
+        <h3>Fichas para clase</h3>
+        <div id="cole-fichas" class="fichas"></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec-h">🏘️ Vista por casas</h2>
+  <div class="panel">
+    <p class="muted">Cada casa elige un nombre: no se muestran pisos ni consumos, solo el top 3. <em class="demo">Datos de demostración.</em></p>
+    <div class="tabs left rank-tabs" role="tablist" aria-label="Tipo de ranking">
+      <button id="rk-abs" role="tab" class="on" aria-selected="true">Ahorro absoluto</button>
+      <button id="rk-esf" role="tab" aria-selected="false">Ahorro por esfuerzo <span class="concepto">concepto</span></button>
+    </div>
+    <p class="muted small" id="rk-desc"></p>
+    <div class="podium" id="podium"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h3>Ranking semanal · top 3</h3>
+      <ol id="ranking" class="ranking"></ol>
+      <form id="unirse" class="join">
+        <input id="nombre-casa" maxlength="22" placeholder="Nombre de tu casa, ej. La batcueva" aria-label="Nombre de tu casa">
+        <button>Unirme</button>
+      </form>
+      <p class="muted small" id="join-msg"></p>
+    </div>
+
+    <div class="panel">
+      <h3>Reto de la semana</h3>
+      <p>Mover 3 usos de aparatos a horas verdes.</p>
+      <div class="bar big"><i id="reto-bar" style="width:0"></i></div>
+      <p class="muted small" id="reto-txt"></p>
+      <div class="badges" id="badges"></div>
+      <h3>¿Cómo se puntúa el esfuerzo? <span class="concepto">propuesta</span></h3>
+      <p class="small">Una casa grande con muchas personas no puede ahorrar lo mismo que un piso pequeño. Por eso proponemos comparar cada ahorro con una referencia según la potencia contratada y las personas:</p>
+      <p class="formula-box"><b>referencia</b> = potenciaKw × (0,5 + 0,25 × personas)<br><b>esfuerzo</b> = ahorro (€) / referencia</p>
+      <p class="muted small" id="rk-ejemplo"></p>
+      <p class="muted small">Es una propuesta para calibrar con datos reales; los coeficientes 0,5 y 0,25 son provisionales.</p>
+      <h3>Puntos de hábito (demo)</h3>
+      <ul class="formula">
+        <li><b>50 %</b> usos en horas verdes</li>
+        <li><b>30 %</b> mejora frente a la semana anterior</li>
+        <li><b>20 %</b> constancia (días seguidos)</li>
+      </ul>
+      <div class="prize">🎁 Complemento futuro: las 2 casas más sostenibles de cada distrito ganan un <b>bono de 20 €</b> del ayuntamiento.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROYECTO ================= -->
+<section id="v-proyecto" class="view" aria-label="Proyecto">
+  <div class="panel">
+    <h2>💡 Qué es Hora Verde</h2>
+    <div class="que-es">
+      <img src="brand/logo.svg?v=hv2" alt="Logotipo de Hora Verde: una bombilla con el símbolo del euro" width="360" height="120">
+      <p>Hora Verde ayuda a los hogares a usar la electricidad cuando es barata y verde. Combina el precio real por hora de Red Eléctrica con una estimación de la energía renovable disponible, y lo convierte en una recomendación sencilla: «pon la lavadora a esta hora». La versión móvil es para actuar cada día; esta web cuenta el proyecto, su impacto y su visión.</p>
+    </div>
+  </div>
+
+  <div class="trio" aria-label="El problema, la solución y cómo funciona">
+    <article class="card-p">
+      <h2><span aria-hidden="true">❓</span> El problema</h2>
+      <p>En casa casi nadie sabe cuándo la luz es barata o limpia. Y importa: el precio cambia mucho dentro del mismo día.</p>
+      <p class="dato" id="prob-dato">Cargando precios de hoy…</p>
+    </article>
+    <article class="card-p">
+      <h2><span aria-hidden="true">🎚️</span> La solución</h2>
+      <p>Hora Verde dice a qué hora poner cada aparato para pagar menos y contaminar menos, según lo que te importe más. Sin cambiar de tarifa ni de aparatos: solo de hora.</p>
+    </article>
+    <article class="card-p">
+      <h2><span aria-hidden="true">🧭</span> Cómo funciona</h2>
+      <ol class="pasos">
+        <li>Leemos los precios por hora de Red Eléctrica.</li>
+        <li>Estimamos cuánta energía renovable habrá, con el tiempo previsto.</li>
+        <li>Te proponemos la mejor franja y te avisamos.</li>
+      </ol>
+    </article>
+  </div>
+
+  <div class="panel">
+    <h2>🧩 Componentes</h2>
+    <ol class="comps">
+      <li><b>App y web</b> <span class="tag t-real">Real</span><p>La versión móvil (PWA instalable) para el día a día y esta web para el proyecto. Funcionan con precios reales de REE.</p></li>
+      <li><b>Predicción con IA</b> <span class="tag t-est">Estimado</span><p>Un modelo entrenado con histórico de REE y previsión de viento y sol estima el % de renovables. Su validación se muestra en Inicio, con sus límites.</p></li>
+      <li><b>Comunidad, modo cole y sostenibilidad</b> <span class="tag t-demo">Demo</span><p>Sostenibilidad con CO₂ estimado y equivalencias; comunidad, portales y clases con datos de demostración.</p></li>
+      <li><b>Calculadora</b> <span class="tag t-real">Real</span><p>Compara coste y CO₂ de una misma tanda en distintas horas. El coste usa precios reales; el CO₂ es estimado.</p></li>
+      <li><b>Avisos por Telegram y WhatsApp</b> <span class="tag t-demo">Maqueta</span><p>Un mensaje corto cada mañana con la mejor hora. De momento solo la maqueta de abajo, sin bot conectado.</p></li>
+    </ol>
+    <h3>Así sería el aviso por WhatsApp</h3>
+    <div class="chat">
+      <div class="chat-head"><span class="avatar"><img src="brand/logo-mark.svg?v=hv2" alt="" width="32" height="32"></span> Hora Verde</div>
+      <div class="bubble" id="mensaje"></div>
+      <div class="bubble out">¡Gracias! Pongo la lavadora a esa hora 👍</div>
+    </div>
+    <p class="center"><button id="copiar" class="cta">Copiar mensaje</button></p>
+  </div>
+
+  <div class="panel">
+    <h2>🛠️ Cómo se construye</h2>
+    <ul class="build">
+      <li><b>Web + PWA instalable:</b> la misma idea funciona en el navegador del ordenador y, como app instalable, en el móvil. No hace falta pasar por ninguna tienda de aplicaciones.</li>
+      <li><b>Datos reales de REE:</b> precios por hora (PVPC) y mix de generación diario, sincronizados desde Red Eléctrica.</li>
+      <li><b>Estimación con IA:</b> un modelo sencillo estima las renovables de cada hora a partir del tiempo previsto. Es una estimación, no un dato oficial.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>🚀 Hoja de ruta</h2>
+    <div class="road">
+      <div class="step done"><b>Ahora</b><p>Precios reales por hora, recomendador con deslizador dinero/CO₂, calculadora, niveles de uso, resumen mensual, comunidad y modo cole de demostración.</p></div>
+      <div class="step"><b>Siguiente</b><p>🔮 Mejorar la predicción por hora con el mix horario oficial y avisos reales por Telegram o WhatsApp.</p></div>
+      <div class="step"><b>Después</b><p>🚗 Programación automática de la carga del coche eléctrico y del termo.</p></div>
+      <div class="step"><b>Futuro</b><p>🏛️ Incentivo municipal para los hogares que muevan su consumo a horas verdes.</p></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>🏛️ Incentivos: reducciones fiscales</h2>
+    <p>Proponemos a los ayuntamientos premiar a los hogares que muevan su consumo a horas baratas y verdes, por ejemplo con una reducción en algún tributo local. Sería un incentivo, no una condición para usar Hora Verde.</p>
+    <p class="aviso"><b>Pendiente de validación legal; no está implementado.</b> No sabemos todavía qué reducciones permite cada municipio ni cómo se verificaría.</p>
+  </div>
+
+  <div class="panel limites">
+    <h2>🧭 Límites y siguientes pasos</h2>
+    <div class="grid2">
+      <div>
+        <h3>Limitaciones</h3>
+        <ul>
+          <li><b>Presupuesto:</b> sin fondos aún para un servidor propio ni para enviar avisos de forma continua.</li>
+          <li><b>Temas legales:</b> incentivos fiscales, protección de datos de consumo y uso de marcas de mensajería por revisar.</li>
+          <li><b>Equipo técnico:</b> equipo pequeño; el bot real de Telegram o WhatsApp necesita configuración y tiempo.</li>
+          <li><b>Modelo:</b> mejora a la media histórica, pero frente a «igual que ayer» la ventaja es pequeña.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Qué es real, estimado y demo</h3>
+        <ul>
+          <li><b>Real:</b> precios por hora de Red Eléctrica, mix diario de generación, recomendador y calculadora de coste.</li>
+          <li><b>Estimado:</b> % de renovables por hora, CO₂ y equivalencias.</li>
+          <li><b>Demo:</b> ahorro del mes, tarjeta, portales, modo cole, comunidad y mensajes de WhatsApp.</li>
+          <li><b>Concepto:</b> ranking por esfuerzo e incentivos fiscales.</li>
+        </ul>
+      </div>
+    </div>
+    <h3>Siguientes pasos</h3>
+    <ul>
+      <li>Obtener la mezcla horaria oficial de REE para sustituir la estimación.</li>
+      <li>Probar la app con hogares reales y recoger sus opiniones.</li>
+      <li>Calibrar el factor de esfuerzo con datos reales de potencia y personas.</li>
+      <li>Conectar el bot de Telegram.</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer>Hora Verde · EcoTech Challenge · Grupo 2 · Precios y mix: Red Eléctrica (apidatos.ree.es) · CO₂ y equivalencias: estimaciones orientativas</footer>
+<script src="data/modelo.js"></script>
+<script src="data/precios.js"></script>
+<script src="data/demo.js"></script>
+<script src="sostenibilidad.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
