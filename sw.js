@@ -1,5 +1,5 @@
 // Hora Verde - service worker. Sube VERSION al cambiar cualquier archivo del "app shell".
-const VERSION = "v14";
+const VERSION = "v15";
 const CACHE = "ecotech-shell-" + VERSION;
 const CACHE_DATOS = "ecotech-datos-" + VERSION;
 const SHELL = [

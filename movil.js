@@ -829,7 +829,7 @@
     let eq = "";
     if (co2ok && r.co2 > 0 && SO && SO.equivalenciasReales) {
       const e = SO.equivalenciasReales(r.co2);
-      if (e) eq = "Es el CO₂ de " + (e.km >= 1 ? e.items[0].texto : "hacer " + e.items[1].texto.replace(/ \(.*$/, "") + " en coche") + ".";
+      if (e) { const fa = SO.fraseArbol(r.co2), fc = SO.fraseCoche(r.co2); eq = "Equivale a " + (fa || "") + (fa && fc ? ", o a " : "") + (fc || "") + "."; }
     }
     $("h-resumen").innerHTML =
       `<div class="card-cab"><h3>Tu huella</h3><div class="seg modo" role="group" aria-label="Periodo">` +
@@ -1045,7 +1045,7 @@
   const qPct = (d, base) => { if (!(base > 0)) return ""; const p = (d / base) * 100; return " (" + (p < 1 ? "menos de 1 %" : nCnt(Math.round(p), 0) + "&nbsp;%") + ")"; };
   const qEur = (e) => (e < 0.005 ? "<b>menos de 1 céntimo</b>" : `<b>${nCnt(e, 2)}&nbsp;€</b>`);
   const qGr = (g) => (g < 0.5 ? "<b>menos de 1 g</b>" : g >= 1000 ? `<b>${nCnt(g / 1000, 1)}&nbsp;kg</b>` : `<b>${nCnt(Math.round(g), 0)}&nbsp;g</b>`);
-  const qCoche = (g) => { const e = g >= 0.5 && SO.equivalenciasReales ? SO.equivalenciasReales(g / 1000) : null; return e ? e.items[0].texto.replace(" en un coche medio", " en coche") : null; };
+  const qCoche = (g) => (g >= 0.5 && SO.fraseCoche ? SO.fraseCoche(g / 1000) : null);
 
   // Titular: por kWh, o por uso del aparato. Nunca dice "ahorras" si es peor, y el caso mixto lo dice.
   function qFrase(A, B, ap) {
@@ -1074,7 +1074,7 @@
       if (sG === 1) t += sC === 1 ? ` y ${nCO}` : sC === 0 ? ` y ahorras ${nCO}` : `, pero ${vb} ${gr} menos de CO₂${u}${pG}`;
       else t += sC === -1 ? ` y ${vb} ${gr} más de CO₂${u}${pG}` : `, pero ${vb} ${gr} más de CO₂${u}${pG}`;
     }
-    if (ap && eq) t += ` (como ${esc(eq)})`;
+    if (ap && eq) t += `: ${esc(eq)}`;
     return { html: t + ".", est };
   }
 
@@ -1129,7 +1129,8 @@
     const A = (Q.a && qAjusta(Q.a)) || qAjusta({ d: 0, h: ahora() });
     if (!A) { $("q-todo").hidden = true; $("q-aviso").hidden = false; $("q-aviso").textContent = "Aún no hay precios suficientes para comparar."; return; }
     const cands = qCandidatas(A), mBarata = qMejor(cands, "c"), mLimpia = qMejor(cands, "g");
-    const B = (Q.b && qAjusta(Q.b)) || (mBarata ? { d: mBarata.d, h: mBarata.h } : A);
+    const mDef = mLimpia || mBarata; // por defecto, la franja mas limpia (si no hay CO2, la mas barata)
+    const B = (Q.b && qAjusta(Q.b)) || (mDef ? { d: mDef.d, h: mDef.h } : A);
     Q.vis = { a: A, b: B };
     const sa = qSlot(A, Q.len), sb = qSlot(B, Q.len);
 
@@ -1339,11 +1340,14 @@
     const mm = SO.EQUIVALENCIAS_REALES.find((e) => e.id === "madrid_murcia").valor;
     const viajes = Math.round(im.anual.km / mm);
     const vTxt = viajes < 1 ? "menos de 1 viaje" : viajes === 1 ? "1 viaje" : miles(viajes) + " viajes";
+    const lav = APAR.find((a) => a.id === "lavadora"), kgLav = lav ? (dg / 1000) * lav.kwh * 156 : 0; // 3 lavados/semana x 52
+    const kgTxt = (kg) => (kg < 10 ? fmtN(kg, 1) : miles(kg)) + " kg";
     // un cochecito recorre una linea: el trayecto equivalente al CO₂ ahorrado
     const coche = '<div class="ruta" aria-hidden="true"><div class="carro"><svg class="coche" viewBox="0 0 44 22" focusable="false"><path d="M3 15v-3.500c0-1 .7-1.800 1.700-2l5-1.100 4.300-4.400c.5-.5 1.200-.8 1.900-.8h9.300c.8 0 1.500.4 2 1l3.800 4.200 5.800 1.100c1 .2 1.700 1 1.700 2V15c0 .8-.7 1.500-1.500 1.500H4.500C3.700 16.500 3 15.800 3 15Z" fill="#1a5738"/><path d="M15.300 6.600h5.400v4H11.300ZM23 6.600h4.700l3.300 4H23Z" fill="#ffd23f"/><circle cx="12.500" cy="16.500" r="3.300" fill="#10281a" stroke="#fff" stroke-width="1.200"/><circle cx="33" cy="16.500" r="3.300" fill="#10281a" stroke="#fff" stroke-width="1.200"/></svg></div></div>';
     el.innerHTML = `<h3>Qué significa ${EST}</h3>` +
-      `<p class="eq-frase">Mover 1 kWh de la franja más sucia a la más limpia evita <b>≈ ${nCnt(Math.round(dg), 0)} g de CO₂</b>, como <b>${ctTxt(eq.items[0].texto.replace(" en un coche medio", " en coche"))}</b>.</p>` + coche +
-      `<p class="eq-frase eq-2">Si ${miles(im.hogares)} hogares lo hicieran cada día durante un año: <b>≈ ${ctTxt(tTxt(im.anual.co2Kg))} de CO₂</b>, como <b>${ctTxt(vTxt)} Madrid–Murcia</b> en coche.</p>`;
+      `<p class="eq-frase">Mover 1 kWh de la franja más sucia a la más limpia evita <b>≈ ${nCnt(Math.round(dg), 0)} g de CO₂</b>: <b>${ctTxt(SO.fraseCoche(dg / 1000))}</b>.</p>` + coche +
+      (kgLav > 0 ? `<p class="eq-frase eq-2">Si pones la lavadora a la hora más limpia 3 veces por semana durante un año, evitas <b>≈ ${ctTxt(kgTxt(kgLav))} de CO₂</b>: <b>${esc(SO.fraseArbol(kgLav))}</b>.</p>` : "") +
+      `<p class="eq-frase eq-2">Si ${miles(im.hogares)} hogares lo hicieran cada día durante un año: <b>≈ ${ctTxt(tTxt(im.anual.co2Kg))} de CO₂</b>, <b>${esc(SO.fraseArbol(im.anual.co2Kg))}</b>, o ${ctTxt(vTxt)} Madrid–Murcia en coche.</p>`;
     contar(el);
     if (sv) {
       sv.hidden = false;
@@ -1409,8 +1413,8 @@
       }
       if (im && im.ahorroCo2KgUso !== null && im.ahorroCo2KgUso * 1000 >= 5) {
         const g = Math.round(im.ahorroCo2KgUso * 1000), eq = SO.equivalenciasReales(im.ahorroCo2KgUso);
-        if (eq) out.push({ id: "mover", est: true, html: `Mover 1 kWh de la hora más sucia a la más limpia evita <b>≈ ${g} g de CO₂</b>, como <b>${esc(eq.items[0].texto.replace(" en un coche medio", " en coche"))}</b>.` });
-        if (im.anual.co2Kg > 0) out.push({ id: "hogares", est: true, html: `Si ${miles(im.hogares)} hogares lo hicieran cada día durante un año: <b>≈ ${esc(tTxt(im.anual.co2Kg))} de CO₂</b>.` });
+        if (eq) out.push({ id: "mover", est: true, html: `Mover 1 kWh de la hora más sucia a la más limpia evita <b>≈ ${g} g de CO₂</b>: ${esc(SO.fraseCoche(im.ahorroCo2KgUso))}.` });
+        if (im.anual.co2Kg > 0) out.push({ id: "hogares", est: true, html: `Si ${miles(im.hogares)} hogares lo hicieran cada día durante un año: <b>≈ ${esc(tTxt(im.anual.co2Kg))} de CO₂</b>, ${esc(SO.fraseArbol(im.anual.co2Kg))}.` });
       }
       if (im && im.ahorroEurUso * 100 >= 0.5) {
         out.push({ id: "ahorro-eur", est: false, html: `Hoy, poner 1 kWh (más o menos una lavadora) en la franja barata de 2 h en vez de la cara ahorra <b>≈ ${fmtN(im.ahorroEurUso * 100, 1)} c€</b>.` });
