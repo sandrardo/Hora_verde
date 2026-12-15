@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hora Verde · Inicio</title>
+<meta name="description" content="Hora Verde: usa la luz cuando es verde y barata. Precios reales de Red Eléctrica y CO₂ estimado.">
+<meta name="theme-color" content="#10281a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hora Verde">
+<link rel="stylesheet" href="movil.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="cab" role="banner">
+  <div class="cab-fila">
+    <div class="marca-bloque">
+      <span class="logo-lux"><img class="logo" src="brand/logo-mark.svg?v=hv2" width="36" height="36" alt=""></span>
+      <h1 class="marca">Hora Verde</h1>
+    </div>
+    <button id="instalar" class="btn btn-sec" type="button" hidden>Instalar</button>
+  </div>
+  <p id="sync-linea" class="sync" role="status">Cargando datos…</p>
+  <p id="aviso-offline" class="nota nota-aviso" hidden></p>
+  <p id="ios-hint" class="nota" hidden>Para instalarla en iPhone/iPad: <b>Compartir → Añadir a pantalla de inicio</b>.</p>
+</header>
+
+<main id="contenido" tabindex="-1">
+
+<!-- ============ INICIO ============ -->
+<section id="v-inicio" class="vista" aria-labelledby="t-inicio">
+  <h2 id="t-inicio" class="sr">Inicio</h2>
+
+  <aside id="mensajito" class="mensajito" hidden aria-live="polite">
+    <p id="mensajito-txt"></p>
+    <p class="mensajito-pie"><span id="mensajito-est" class="est" hidden>Estimado</span></p>
+    <button id="mensajito-x" class="cerrar" type="button" aria-label="Cerrar mensaje">×</button>
+  </aside>
+
+  <section id="hero" class="hero lux-m" aria-label="Precio de la luz ahora">
+    <svg id="hero-cielo" class="hero-cielo" aria-hidden="true" focusable="false">
+      <g id="cielo-est"></g>
+      <path id="cielo-arco" class="arco" fill="none"/>
+      <g id="cielo-orbe" class="sol"><circle class="halo" r="18"/><circle class="cuerpo" r="10"/><circle class="sombra" r="8" cx="4" cy="-2"/></g>
+    </svg>
+    <svg class="colinas" viewBox="0 0 360 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 40V22C40 8 80 6 130 18S230 34 290 16 340 8 360 14V40Z" fill="#10281a" fill-opacity=".5"/><path d="M0 40V30C50 18 100 20 160 30S280 38 360 22V40Z" fill="#10281a" fill-opacity=".78"/></svg>
+    <div class="hero-cuerpo">
+      <div class="hero-txt">
+        <p id="ahora-etq" class="etq">Ahora</p>
+        <p class="precio"><b id="ahora-precio">–</b><span class="uni">c€/kWh</span></p>
+        <p><span id="ahora-nivel" class="pill">–</span></p>
+      </div>
+      <svg class="lux" viewBox="-200 -215 400 420" aria-hidden="true" focusable="false">
+        <defs><radialGradient id="lux-gr"><stop offset="0" class="s0"/><stop offset=".55" class="s1"/><stop offset="1" class="s2"/></radialGradient></defs>
+        <circle class="lux-glow" r="320" cy="-20" fill="url(#lux-gr)"/>
+        <g class="lux-rayos" stroke-linecap="round" stroke-width="14"><line x1="0" y1="-205" x2="0" y2="-175"/><line x1="-150" y1="-140" x2="-128" y2="-118"/><line x1="150" y1="-140" x2="128" y2="-118"/><line x1="-190" y1="-20" x2="-160" y2="-20"/><line x1="190" y1="-20" x2="160" y2="-20"/></g>
+        <path class="lux-vidrio" d="M0 -160 C-85 -160 -140 -98 -140 -28 C-140 22 -112 52 -90 78 C-78 94 -74 106 -74 124 L74 124 C74 106 78 94 90 78 C112 52 140 22 140 -28 C140 -98 85 -160 0 -160 Z"/>
+        <path class="lux-brillo" d="M-92 -80 C-80 -118 -50 -138 -20 -142" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="12" stroke-linecap="round"/>
+        <path d="M0 -160 C-85 -160 -140 -98 -140 -28 C-140 22 -112 52 -90 78 C-78 94 -74 106 -74 124 L74 124 C74 106 78 94 90 78 C112 52 140 22 140 -28 C140 -98 85 -160 0 -160 Z" fill="none" stroke="#ffd23f" stroke-width="10"/>
+        <rect x="-62" y="138" width="124" height="22" rx="11" fill="#ffd23f"/><rect x="-40" y="170" width="80" height="20" rx="10" fill="#ffd23f"/>
+        <text class="lux-eur" x="0" y="40" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="150">€</text>
+      </svg>
+    </div>
+    <div id="ahora-ren" class="ren-ahora" hidden>
+      <p class="ren-fila"><span>Energía renovable ahora <span class="est">Estimado</span></span><b id="ahora-ren-pct">–</b></p>
+      <div class="ren-barra" role="img" id="ahora-ren-barra-wrap" aria-label="Porcentaje de energía renovable ahora"><span id="ahora-ren-barra"></span></div>
+      <p id="ahora-ren-nota" class="ren-nota"></p>
+    </div>
+    <p id="chip-verde" class="chip-verde" hidden></p>
+  </section>
+
+  <div class="tarjeta">
+    <div class="card-cab"><h3>Precio de la luz</h3>
+      <div class="seg modo" role="group" aria-label="Modo de visualización">
+        <button type="button" data-modo="simple" aria-pressed="true">Simple</button>
+        <button type="button" data-modo="detalle" aria-pressed="false">Detalle</button>
+      </div></div>
+    <div id="s1-vista">
+      <div id="s1" class="tl" role="img" aria-label="Línea de tiempo del precio de la luz"></div>
+      <div id="s1-frases" class="frases" aria-live="polite"></div>
+      <p id="s1-cap" class="cap"></p>
+    </div>
+    <div id="g1-det" hidden>
+      <p id="g1-lectura" class="lectura" aria-live="polite"></p>
+      <div id="g1" class="graf" tabindex="0" role="group" aria-label="Precio de la luz por hora, próximas 24 horas. Usa las flechas izquierda y derecha para recorrer las horas."></div>
+      <p id="g1-cap" class="cap"></p>
+    </div>
+  </div>
+
+  <section id="sabias" class="tarjeta sabias" aria-roledescription="carrusel" aria-label="¿Sabías que…?">
+    <div class="sab-cab"><h3>¿Sabías que…?</h3>
+      <button id="sab-pausa" class="sab-pausa" type="button" aria-pressed="false" aria-label="Pausar la rotación de mensajes"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path class="p-pausa" d="M9 6v12M15 6v12"/><path class="p-play" d="M8 6l10 6-10 6z"/></svg></button></div>
+    <div id="sab-cuerpo" class="sab-cuerpo" aria-live="off"></div>
+    <div id="sab-puntos" class="sab-puntos" role="group" aria-label="Elegir mensaje"></div>
+  </section>
+
+  <div class="tarjeta">
+    <h3>Próximas horas más baratas</h3>
+    <ol id="baratas" class="filas"></ol>
+    <p id="baratas-nota" class="mini"></p>
+  </div>
+
+  <details id="d-semana" class="tarjeta plegable">
+    <summary>Tendencia de la semana</summary>
+    <div class="plegable-cuerpo">
+      <p id="sem-resumen" class="resumen"></p>
+      <div class="sub">
+        <h3>Precio medio por día</h3>
+        <div id="sem-spark" class="spark" role="img" aria-label="Precio medio por día"></div>
+        <p class="cap">Media diaria en c€/kWh. Dato oficial de Red Eléctrica.</p>
+      </div>
+      <div class="sub">
+        <h3>Horas de cada día</h3>
+        <div id="sem-mapa" class="mapa" role="img" aria-label="Mapa de precio por día y hora"></div>
+        <p class="cap"><i class="rampa" aria-hidden="true"></i> De más barata (claro) a más cara (oscuro). Cada fila es un día; las columnas, las horas.</p>
+      </div>
+      <p id="sem-fuente" class="mini"></p>
+    </div>
+  </details>
+
+  <section id="tg-card" class="tarjeta tg" aria-labelledby="tg-t">
+    <svg class="tg-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="24" fill="#2a9fd8"/><path d="M35.500 12.500 10.500 22.200c-.9.400-.8 1.600.1 1.900l6.300 2 2.400 7.500c.3.800 1.300 1 1.900.4l3.500-3.300 6.400 4.700c.7.500 1.700.1 1.900-.8l4.500-20.700c.2-1-.7-1.700-1.500-1.400zM17.600 25.500l13.300-8.200c.3-.2.500.2.300.4l-10.800 9.800c-.4.400-.7.900-.7 1.500l-.3 3.100c0 .3-.4.300-.5 0z" fill="#fff"/></svg>
+    <div class="tg-txt"><h3 id="tg-t">Recibe la hora verde cada día en Telegram</h3><p id="tg-nota" class="mini"></p></div>
+    <a id="tg-on" class="btn tg-btn" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir en Telegram</a>
+    <button id="tg-off" class="btn tg-btn" type="button" disabled>Próximamente</button>
+  </section>
+</section>
+
+<!-- ============ COMPARAR ============ -->
+<section id="v-comparar" class="vista" aria-labelledby="t-comparar" hidden>
+  <h2 id="t-comparar">Comparar</h2>
+  <p class="intro">Enfrenta dos franjas horarias y mira cuánto ahorras en precio y en CO₂. Elige un aparato para verlo <b>por uso</b>, o compara <b>por kWh</b>.</p>
+
+  <p id="q-aviso" class="nota" hidden></p>
+
+  <div id="q-todo" class="q-todo">
+    <div class="tarjeta q-config">
+      <p class="q-t" id="q-ap-t">¿Qué quieres poner?</p>
+      <div id="q-ap" class="q-ap" role="group" aria-labelledby="q-ap-t"></div>
+      <p id="q-ap-linea" class="q-ap-linea" aria-live="polite"></p>
+      <p class="q-t" id="q-dur-t">Margen: duración de las franjas</p>
+      <div class="seg" id="q-dur" role="group" aria-labelledby="q-dur-t">
+        <button type="button" data-len="1" aria-pressed="false">1 h</button>
+        <button type="button" data-len="2" aria-pressed="true">2 h</button>
+        <button type="button" data-len="3" aria-pressed="false">3 h</button>
+        <button type="button" data-len="4" aria-pressed="false">4 h</button>
+      </div>
+    </div>
+
+    <div id="q-cols" class="q-cols">
+      <article id="q-a" class="tarjeta q-col q-a" data-side="a" aria-labelledby="q-a-t">
+        <header class="q-cab"><h3 id="q-a-t"><span class="q-letra" aria-hidden="true">A</span>Franja A</h3></header>
+        <div class="seg q-dia" role="group" aria-label="Día de la franja A">
+          <button type="button" data-d="-1" aria-pressed="false">Ayer</button>
+          <button type="button" data-d="0" aria-pressed="true">Hoy</button>
+          <button type="button" data-d="1" aria-pressed="false">Mañana</button>
+        </div>
+        <div class="q-hora" role="group" aria-label="Hora de inicio de la franja A">
+          <button type="button" class="q-mm" data-paso="-1" aria-label="Franja A: empezar una hora antes">−</button>
+          <button type="button" class="q-h" data-abrir aria-haspopup="dialog" aria-label="Franja A: elegir la hora de inicio"></button>
+          <button type="button" class="q-mm" data-paso="1" aria-label="Franja A: empezar una hora después">+</button>
+        </div>
+        <p id="q-a-rango" class="q-rango"></p>
+        <div id="q-a-tira" class="tl q-tira" role="img" aria-label="Horas de la franja A"></div>
+        <div class="q-met">
+          <span class="q-met-t">Precio medio</span>
+          <p class="q-n"><b id="q-a-c" class="cnt" data-v="0" data-d="1">–</b><span id="q-a-cu" class="q-u">c€/kWh</span></p>
+        </div>
+        <div class="q-met">
+          <span class="q-met-t">CO₂ <span id="q-a-est" class="est">Estimado</span></span>
+          <p id="q-a-gl" class="q-n"><span class="q-ap-s">≈</span><b id="q-a-g" class="cnt" data-v="0" data-d="0">–</b><span id="q-a-gu" class="q-u">g/kWh</span></p>
+          <p id="q-a-nd" class="q-nd" hidden>CO₂ no disponible</p>
+        </div>
+      </article>
+
+      <span class="q-vs" aria-hidden="true">VS</span>
+
+      <article id="q-b" class="tarjeta q-col q-b" data-side="b" aria-labelledby="q-b-t">
+        <header class="q-cab"><h3 id="q-b-t"><span class="q-letra" aria-hidden="true">B</span>Franja B</h3></header>
+        <div class="seg q-dia" role="group" aria-label="Día de la franja B">
+          <button type="button" data-d="-1" aria-pressed="false">Ayer</button>
+          <button type="button" data-d="0" aria-pressed="true">Hoy</button>
+          <button type="button" data-d="1" aria-pressed="false">Mañana</button>
+        </div>
+        <div class="q-hora" role="group" aria-label="Hora de inicio de la franja B">
+          <button type="button" class="q-mm" data-paso="-1" aria-label="Franja B: empezar una hora antes">−</button>
+          <button type="button" class="q-h" data-abrir aria-haspopup="dialog" aria-label="Franja B: elegir la hora de inicio"></button>
+          <button type="button" class="q-mm" data-paso="1" aria-label="Franja B: empezar una hora después">+</button>
+        </div>
+        <p id="q-b-rango" class="q-rango"></p>
+        <div id="q-b-tira" class="tl q-tira" role="img" aria-label="Horas de la franja B"></div>
+        <div class="q-met">
+          <span class="q-met-t">Precio medio</span>
+          <p class="q-n"><b id="q-b-c" class="cnt" data-v="0" data-d="1">–</b><span id="q-b-cu" class="q-u">c€/kWh</span></p>
+        </div>
+        <div class="q-met">
+          <span class="q-met-t">CO₂ <span id="q-b-est" class="est">Estimado</span></span>
+          <p id="q-b-gl" class="q-n"><span class="q-ap-s">≈</span><b id="q-b-g" class="cnt" data-v="0" data-d="0">–</b><span id="q-b-gu" class="q-u">g/kWh</span></p>
+          <p id="q-b-nd" class="q-nd" hidden>CO₂ no disponible</p>
+        </div>
+      </article>
+
+      <div class="q-acc q-acc-a"><button id="q-swap" class="btn btn-sec q-swap" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13M14 4.500 17.500 8 14 11.500M20 16H7M10 12.500 6.500 16 10 19.500"/></svg>Intercambiar</button></div>
+      <div class="q-acc q-acc-b" role="group" aria-label="Atajos para la franja B">
+        <button type="button" class="q-chip" data-chip="limpia" aria-pressed="false">Más limpia</button>
+        <button type="button" class="q-chip" data-chip="barata" aria-pressed="false">Más barata</button>
+      </div>
+    </div>
+    <p id="q-nota" class="mini" hidden></p>
+
+    <section id="q-res" class="tarjeta q-res" aria-label="Resultado de la comparación">
+      <p id="q-titular" class="q-titular" aria-live="polite"></p>
+      <div id="q-medidores" class="q-medidores">
+        <div class="q-med" id="q-m-precio">
+          <p class="q-med-t"><span>Precio</span> <small id="q-m-precio-u">c€/kWh</small></p>
+          <div class="q-fila" id="q-p-a"><span class="q-l q-la">A</span><span class="q-pista"><i></i></span><span class="q-val"><span class="q-ck" aria-hidden="true">✓</span><b class="cnt" data-v="0" data-d="1">0</b><span class="q-vu"></span></span></div>
+          <div class="q-fila" id="q-p-b"><span class="q-l q-lb">B</span><span class="q-pista"><i></i></span><span class="q-val"><span class="q-ck" aria-hidden="true">✓</span><b class="cnt" data-v="0" data-d="1">0</b><span class="q-vu"></span></span></div>
+          <p id="q-p-gana" class="q-gana"></p>
+        </div>
+        <div class="q-med" id="q-m-co2">
+          <p class="q-med-t"><span>CO₂</span> <small id="q-m-co2-u">g/kWh</small> <span id="q-m-co2-est" class="est">Estimado</span></p>
+          <div id="q-co-filas">
+            <div class="q-fila" id="q-g-a"><span class="q-l q-la">A</span><span class="q-pista"><i></i></span><span class="q-val"><span class="q-ck" aria-hidden="true">✓</span><b class="cnt" data-v="0" data-d="0">0</b><span class="q-vu"></span></span></div>
+            <div class="q-fila" id="q-g-b"><span class="q-l q-lb">B</span><span class="q-pista"><i></i></span><span class="q-val"><span class="q-ck" aria-hidden="true">✓</span><b class="cnt" data-v="0" data-d="0">0</b><span class="q-vu"></span></span></div>
+            <p id="q-g-gana" class="q-gana"></p>
+          </div>
+          <p id="q-co-nd" class="q-nd" hidden></p>
+        </div>
+      </div>
+      <p id="q-pie" class="q-pie"></p>
+      <div class="q-marcar">
+        <button id="q-marcar" class="btn" type="button">Lo he puesto en hora verde</button>
+        <p id="q-marcar-n" class="mini" aria-live="polite"></p>
+      </div>
+    </section>
+    <p class="mini"><button class="enlace" type="button" data-supuestos>¿Cómo se calcula?</button> · El CO₂ es una <b>estimación</b>; el precio es dato oficial.</p>
+  </div>
+</section>
+
+<dialog id="q-hoja" class="dialogo hoja" aria-labelledby="q-hoja-t">
+  <div class="dialogo-cab">
+    <div><h2 id="q-hoja-t">Hora de inicio</h2><p id="q-hoja-s" class="mini"></p></div>
+    <button id="q-hoja-x" class="btn btn-sec" type="button">Cerrar</button>
+  </div>
+  <div id="q-hoja-l" class="hoja-lista" role="listbox" aria-labelledby="q-hoja-t"></div>
+</dialog>
+
+<!-- ============ VERDE ============ -->
+<section id="v-verde" class="vista" aria-labelledby="t-verde" hidden>
+  <h2 id="t-verde">Verde</h2>
+
+  <div id="v-resp" class="tarjeta resp" aria-live="polite"></div>
+
+  <div id="v-grafica" class="tarjeta">
+    <div class="card-cab"><h3>CO₂ de la luz</h3>
+      <div class="seg modo" role="group" aria-label="Modo de visualización">
+        <button type="button" data-modo="simple" aria-pressed="true">Simple</button>
+        <button type="button" data-modo="detalle" aria-pressed="false">Detalle</button>
+      </div></div>
+    <div id="s3-vista">
+      <div id="s3" class="tl" role="img" aria-label="Línea de tiempo del CO₂ estimado"></div>
+      <p id="s3-cap" class="cap"></p>
+    </div>
+    <div id="g3-det" hidden>
+      <p id="g3-lectura" class="lectura" aria-live="polite"></p>
+      <div id="g3" class="graf" tabindex="0" role="group" aria-label="CO₂ estimado por hora, próximas 24 horas. Usa las flechas izquierda y derecha para recorrer las horas."></div>
+      <p id="g3-cap" class="cap"></p>
+    </div>
+  </div>
+
+  <div class="tarjeta" id="v-eq"></div>
+
+  <p class="mini">CO₂ estimado; precio oficial. <button class="enlace" type="button" data-supuestos>¿Cómo se calcula?</button></p>
+</section>
+
+<!-- ============ MI HUELLA ============ -->
+<section id="v-huella" class="vista" aria-labelledby="t-huella" hidden>
+  <h2 id="t-huella">Mi huella</h2>
+  <p id="h-ejemplo" class="nota nota-demo" hidden></p>
+  <div id="h-resumen" class="tarjeta h-resumen"></div>
+  <div id="h-vacio" class="tarjeta h-vacio" hidden>
+    <h3>Aún no has marcado ningún uso</h3>
+    <p class="mini">Cuando pongas un aparato en una hora verde, márcalo y aquí verás lo que has ahorrado.</p>
+    <a class="btn h-cta" href="#comparar">Compara dos franjas y marca la que uses</a>
+  </div>
+  <div id="h-reto" class="tarjeta h-reto"></div>
+  <div id="h-racha" class="tarjeta h-racha"></div>
+  <div id="h-lista" class="tarjeta"></div>
+  <div class="tarjeta">
+    <h3>Insignias</h3>
+    <ul id="h-insignias" class="h-ins"></ul>
+  </div>
+  <p id="tg-mini" class="mini tg-mini"></p>
+  <p class="h-pie mini"><button id="h-ej-cargar" class="enlace" type="button">Cargar ejemplo</button><button id="h-ej-borrar" class="enlace" type="button" hidden>Borrar ejemplo</button></p>
+</section>
+
+</main>
+
+<dialog id="supuestos" class="dialogo" aria-labelledby="sup-t">
+  <div class="dialogo-cab">
+    <h2 id="sup-t">¿Cómo se calcula?</h2>
+    <button id="sup-cerrar" class="btn btn-sec" type="button">Cerrar</button>
+  </div>
+  <p class="mini">Por cada kWh: coste = precio medio de las horas de la franja. CO₂ = intensidad media de esas horas, con intensidad (g/kWh) = (1 − % renovable) × factor del ciclo combinado. Por uso de un aparato: se multiplica por los kWh típicos del aparato (lista de abajo; son cifras orientativas, no tu consumo real). Todo el CO₂ es una estimación propia.</p>
+  <p id="sup-verde" class="mini" hidden></p>
+  <dl id="sup-lista" class="sup-lista"></dl>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<nav class="tabbar" aria-label="Secciones">
+  <i class="tab-ind" aria-hidden="true"></i>
+  <a href="#inicio" data-v="inicio"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 3.5 20.5 11M5.5 9.5V20h5v-6h3v6h5V9.5"/></svg><span>Inicio</span></a>
+  <a href="#comparar" data-v="comparar"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V5M7 5 4 8.5M7 5l3 3.5M17 4v15M17 19l-3-3.5M17 19l3-3.5"/></svg><span>Comparar</span></a>
+  <a href="#verde" data-v="verde"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 10.5 5 19.5 5 19.5 14 14.5 19.5 6 19.5M5 19c2.5-4.5 5.5-7.500 9.500-9.500"/></svg><span>Verde</span></a>
+  <a href="#huella" data-v="huella"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 20.500c-1.800 0-3-1.300-3-3.300 0-2.800 1.200-4.700 3-4.700s3 1.900 3 4.700c0 2-1.200 3.300-3 3.300zM7 9.700h.01M9.500 8.500h.01M12 9.700h.01M14.500 11c0-4 2.500-6.500 6-7 0 4-2 7-6 7zM14.500 11c1.500-2 3-3.200 4.500-4"/></svg><span>Mi huella</span></a>
+</nav>
+
+<script src="data/modelo.js"></script>
+<script src="data/precios.js"></script>
+<script src="core.js"></script>
+<script src="sostenibilidad.js"></script>
+<script src="movil.js"></script>
+</body>
+</html>
