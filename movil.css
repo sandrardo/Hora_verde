@@ -553,3 +553,13 @@ a.tg-btn.btn{background:linear-gradient(180deg,#34a9e0,#1f8bc4);border-color:#1f
 .tg-btn:disabled{background:#e9eee9;border-color:#c9d3cc;color:var(--muted);box-shadow:none;opacity:1}
 .tg-mini{margin:4px 0}
 .tg-mini a{display:inline-block;padding:12px 0;font-weight:600;color:#0b4a9e}
+
+/* Renovables ahora (Inicio) */
+.hero .ren-ahora{padding:12px 18px 4px;color:#e6f0ea;border-top:1px solid rgba(255,255,255,.14)}
+.ren-fila{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.9rem;font-weight:600}
+.ren-fila b{font-size:1.35rem;font-weight:800;color:#9be37a;white-space:nowrap}
+.ren-fila .est{text-transform:none}
+.ren-barra{height:10px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:8px}
+.ren-barra span{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#4fbf6a,#9be37a 60%,#ffd23f);transition:width .9s ease}
+.ren-nota{font-size:.82rem;color:#b9d3c3;margin:8px 0 0}
+.ren-nota b{color:#e6f0ea}

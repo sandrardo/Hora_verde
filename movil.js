@@ -618,7 +618,7 @@
     const d = S.datos;
     if (!d || !SO) {
       $("ahora-precio").textContent = "–"; $("ahora-nivel").textContent = "Sin datos"; $("ahora-nivel").className = "pill"; heroNivel("m", null);
-      $("chip-verde").hidden = true; $("g1-lectura").textContent = ""; $("g1-cap").textContent = "";
+      $("chip-verde").hidden = true; $("ahora-ren").hidden = true; $("g1-lectura").textContent = ""; $("g1-cap").textContent = "";
       vacio($("g1"), "Sin datos."); limpiarTira("s1"); $("s1-frases").innerHTML = ""; $("s1-cap").textContent = "";
       $("s1-vista").hidden = !simple(); $("g1-det").hidden = simple();
       $("baratas").innerHTML = ""; $("baratas-nota").textContent = "";
@@ -641,6 +641,22 @@
       chip.innerHTML = b === 0 ? `Ahora es la hora más verde de las próximas ${f12.length} h · ≈ ${Math.round(f12[b].g)} g CO₂/kWh ${EST}`
         : `Hora más verde próxima: <b>${hh(f12[b].h)}</b>${f12[b].fecha !== C.fechaISO(0) ? " (mañana)" : ""} · ≈ ${Math.round(f12[b].g)} g CO₂/kWh ${EST}`;
     } else chip.hidden = true;
+
+    // renovables ahora (estimado con la prevision de sol y viento) y la hora con mas renovables de las proximas 12 h
+    const rb = $("ahora-ren"), r0 = f12[0] ? f12[0].ren : null;
+    if (r0 !== null && r0 !== undefined) {
+      const pct = Math.round(Math.max(0, Math.min(100, r0)));
+      rb.hidden = false;
+      $("ahora-ren-pct").textContent = `≈ ${pct} %`;
+      $("ahora-ren-barra").style.width = pct + "%";
+      $("ahora-ren-barra-wrap").setAttribute("aria-label", `Energía renovable ahora: aproximadamente ${pct} %`);
+      let m = 0;
+      f12.forEach((p, i) => { if (p.ren !== null && p.ren !== undefined && p.ren > f12[m].ren + 1e-9) m = i; });
+      const pm = Math.round(f12[m].ren);
+      $("ahora-ren-nota").innerHTML = m === 0 || pm <= pct
+        ? "Ahora es cuando más sol y viento hay en la red en las próximas horas."
+        : `Con el sol y el viento previstos, a las <b>${hh(f12[m].h)}</b>${f12[m].fecha !== C.fechaISO(0) ? " (mañana)" : ""} subirá a <b>≈ ${pm} %</b>.`;
+    } else rb.hidden = true;
 
     $("s1-vista").hidden = !simple(); $("g1-det").hidden = simple();
     inicioSimple(f12);
