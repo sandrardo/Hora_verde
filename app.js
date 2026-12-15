@@ -415,7 +415,30 @@ function puntuacionHoras(d) {
   return np.map((v, h) => 0.5 * v + 0.5 * nc[h]);
 }
 
+// Misma regla que la app (pestana Verde): la franja de 2 h con menos CO2 de las proximas 12 h.
+function proximaLimpia() {
+  const h = horaAhora(), R = datos.renovS;
+  if (!R || !R.hoy || !ES.referenciasVentana) return null;
+  const precios = [], ren = [], hs = [];
+  for (let k = 0; k < 12; k++) {
+    const t = h + k, d = t < 24 ? "hoy" : "manana", hh = t % 24;
+    const p = datos[d] && datos[d][hh], r = R[d] && R[d][hh];
+    if (!Number.isFinite(p) || !Number.isFinite(r)) break;
+    precios.push(p); ren.push(r); hs.push({ hh, man: d === "manana" });
+  }
+  if (precios.length < 3) return null;
+  const res = ES.referenciasVentana({ precios, ren, duracionH: 2 });
+  const b = res && res.menosContamina;
+  if (!b || !Number.isFinite(b.gKwh)) return null;
+  const g = `≈ ${Math.round(b.gKwh)} g CO₂/kWh`, n = precios.length;
+  const a = hs[b.inicio], fin = (hs[b.fin - 1].hh + 1) % 24;
+  if (b.inicio === 0) return `ahora mismo, de ${hhh(a.hh)} a ${hhh(fin)}: es la franja más limpia de las próximas ${n} h (${g})`;
+  return `${a.man ? "mañana" : "hoy"} de ${hhh(a.hh)} a ${hhh(fin)}, la franja más limpia de las próximas ${n} h (${g})`;
+}
+
 function proximaVerde() {
+  const limpia = proximaLimpia();
+  if (limpia) return limpia;
   const h = horaAhora(), conCo2 = !!(datos.renovS && datos.renovS.hoy);
   const sufijo = conCo2 ? " (precio + CO₂ estimado)" : " (solo precio)";
   const niv = niveles(puntuacionHoras("hoy"));
